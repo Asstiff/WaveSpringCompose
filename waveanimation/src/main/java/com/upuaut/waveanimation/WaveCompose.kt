@@ -1,4 +1,4 @@
-package com.xiaomi.waveanimation
+package com.upuaut.waveanimation
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.geometry.Offset

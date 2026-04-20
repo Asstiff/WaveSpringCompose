@@ -20,16 +20,16 @@ includeBuild("../WaveAnimation")
 
 ```kotlin
 dependencies {
-    implementation("com.xiaomi.waveanimation:waveanimation:0.1.0")
+    implementation("com.upuaut.waveanimation:waveanimation:0.1.0")
 }
 ```
 
-如果你的工程暂时不使用 composite build，也可以直接复制 `waveanimation/src/main/java/com/xiaomi/waveanimation` 到现有项目，并把 import 改成：
+如果你的工程暂时不使用 composite build，也可以直接复制 `waveanimation/src/main/java/com/upuaut/waveanimation` 到现有项目，并把 import 改成：
 
 ```kotlin
-import com.xiaomi.waveanimation.waveAnimateFloatAsState
-import com.xiaomi.waveanimation.WaveAnimatable
-import com.xiaomi.waveanimation.FloatConverter
+import com.upuaut.waveanimation.waveAnimateFloatAsState
+import com.upuaut.waveanimation.WaveAnimatable
+import com.upuaut.waveanimation.FloatConverter
 ```
 
 ## 首选：声明式动画

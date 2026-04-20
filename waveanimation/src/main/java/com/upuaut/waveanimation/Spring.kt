@@ -1,4 +1,4 @@
-package com.xiaomi.waveanimation
+package com.upuaut.waveanimation
 
 import kotlin.math.*
 

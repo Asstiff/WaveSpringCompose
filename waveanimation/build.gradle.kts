@@ -5,11 +5,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-group = "com.xiaomi.waveanimation"
+group = "com.upuaut.waveanimation"
 version = "0.1.0"
 
 android {
-    namespace = "com.xiaomi.waveanimation"
+    namespace = "com.upuaut.waveanimation"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {

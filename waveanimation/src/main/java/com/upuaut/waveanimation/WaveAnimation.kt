@@ -1,4 +1,4 @@
-package com.xiaomi.waveanimation
+package com.upuaut.waveanimation
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
