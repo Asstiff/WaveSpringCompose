@@ -2,8 +2,6 @@
 
 WaveAnimation 是 [Wave](https://github.com/jtrivedi/Wave) 的非官方 Kotlin / Jetpack Compose 移植版。原版 Wave 由 [Janum Trivedi](https://github.com/jtrivedi) 创建，是一个面向 iOS、iPadOS 和 macOS 的弹簧动画引擎；本仓库把其中和平台无关的弹簧模型、速度保留、目标重定向和常用数值工具移植到 Android Compose。
 
-这个项目不是原作者维护的官方版本，也不代表原作者对本移植版背书。原版 Wave 使用 MIT License，本仓库保留原版权声明，并把移植代码也按 MIT License 发布。详见 [LICENSE.md](./LICENSE.md) 和 [NOTICE.md](./NOTICE.md)。
-
 ## 移植范围
 
 已移植或改写：
@@ -16,43 +14,21 @@ WaveAnimation 是 [Wave](https://github.com/jtrivedi/Wave) 的非官方 Kotlin /
 - Compose 声明式 API：`waveAnimate*AsState`；
 - Compose 命令式 API：`WaveAnimatable`。
 
-没有移植：
-
-- Swift Package、UIKit、AppKit、SwiftUI 接入层；
-- 原版的 block-based `Wave.animate { ... }`；
-- `UIView.animator` / `CALayer.animator` 属性代理；
-- `CADisplayLink` / `CVDisplayLink` 驱动器；
-- 原版 sample app、logo、gif 和文档站点。
-
-更细的差异见 [docs/original-wave-comparison.md](./docs/original-wave-comparison.md)。
+差异见 [docs/original-wave-comparison.md](./docs/original-wave-comparison.md)。
 
 ## 接入方式
-
-当前仓库是一个独立 Android library。推荐作为相邻工程接入：
 
 ```kotlin
 // settings.gradle.kts of your app
 includeBuild("../WaveAnimation")
 ```
 
-然后在 app 模块中依赖：
+app 模块中依赖：
 
 ```kotlin
 dependencies {
     implementation("com.upuaut.waveanimation:waveanimation:0.1.0")
 }
-```
-
-如果暂时不使用 composite build，也可以直接复制 `waveanimation/src/main/java/com/upuaut/waveanimation` 到现有项目。复制源码时请同时保留 [LICENSE.md](./LICENSE.md) 或至少保留原 MIT 版权与许可声明。
-
-常用 import：
-
-```kotlin
-import com.upuaut.waveanimation.Spring
-import com.upuaut.waveanimation.WaveAnimationEvent
-import com.upuaut.waveanimation.WaveSpringConst
-import com.upuaut.waveanimation.waveAnimateFloatAsState
-import com.upuaut.waveanimation.rememberWaveAnimatable
 ```
 
 ## 首选用法：声明式 Compose 动画
