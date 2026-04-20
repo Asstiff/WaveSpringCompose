@@ -43,7 +43,15 @@ val chipSpring = waveSpring(dampingRatio = 0.8f, stiffness = 1500f)
 val x by waveAnimateDpAsState(
     targetValue = selectedTabLeft,
     dampingRatio = 0.82f,
-    stiffness = WaveSpringConst.StiffnessMediumLow
+    stiffness = WaveSpringConst.StiffnessMediumLow,
+    eventListener = { event ->
+        when (event) {
+            is WaveAnimationEvent.Finished -> Unit
+            is WaveAnimationEvent.Retargeted -> {
+                // 旧目标 event.from 被新目标 event.to 接管。
+            }
+        }
+    }
 )
 ```
 
@@ -56,6 +64,36 @@ offset.animateTo(
     initialVelocity = releaseVelocity
 )
 ```
+
+`finishedListener` 只在最新目标真正稳定后触发。需要知道旧目标是否被新目标接管时，用 `eventListener` 或命令式 `animateTo(..., onEvent = { ... })`。
+
+## UI 绑定方式
+
+为了接近原版 Wave 的“属性动画”体验，优先把视觉变换接到 `graphicsLayer`：
+
+```kotlin
+val offset by waveAnimateOffsetAsState(targetValue = targetOffset)
+val scale by waveAnimateFloatAsState(targetValue = if (pressed) 0.96f else 1f)
+val alpha by waveAnimateFloatAsState(targetValue = if (visible) 1f else 0f)
+
+Box(
+    Modifier.graphicsLayer {
+        translationX = offset.x
+        translationY = offset.y
+        scaleX = scale
+        scaleY = scale
+        this.alpha = alpha
+    }
+)
+```
+
+推荐规则：
+
+- 位移、缩放、透明度、旋转：优先 `graphicsLayer`。
+- 拖拽、手势释放：优先 `Offset`，速度单位使用 px/s，直接传 `initialVelocity`。
+- 真实影响布局的尺寸、边距、占位：使用 `Dp`、`Size` 或 `IntOffset` 绑定到布局 modifier。
+- 需要视觉连续移动时，避免 `IntOffset` 过早取整；用 `Offset` + `graphicsLayer.translationX/Y`。
+- `Color` 可以直接绑定到背景色、绘制颜色或内容色，但注意颜色变化会触发对应绘制更新。
 
 ## 性能注意点
 

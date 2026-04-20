@@ -49,6 +49,7 @@ dependencies {
 
 ```kotlin
 import com.upuaut.waveanimation.Spring
+import com.upuaut.waveanimation.WaveAnimationEvent
 import com.upuaut.waveanimation.WaveSpringConst
 import com.upuaut.waveanimation.waveAnimateFloatAsState
 import com.upuaut.waveanimation.rememberWaveAnimatable
@@ -91,6 +92,24 @@ val offset by waveAnimateDpAsState(
 )
 ```
 
+需要区分“真正完成”和“被新目标接管”时，使用 `eventListener`。`finishedListener` 只在最终稳定时触发；`eventListener` 会收到 `Finished` 和 `Retargeted`：
+
+```kotlin
+val x by waveAnimateDpAsState(
+    targetValue = selectedTabLeft,
+    dampingRatio = 0.82f,
+    stiffness = WaveSpringConst.StiffnessMediumLow,
+    eventListener = { event ->
+        when (event) {
+            is WaveAnimationEvent.Finished -> Unit
+            is WaveAnimationEvent.Retargeted -> {
+                // event.from 是上一段未完成动画的旧目标，event.to 是新目标。
+            }
+        }
+    }
+)
+```
+
 ## 进阶用法：命令式 WaveAnimatable
 
 `WaveAnimatable` 适合手势释放、串行动画、外部协程控制、注入初速度等场景。
@@ -115,6 +134,28 @@ fun DragReturnBox(target: Offset, releaseVelocity: Offset?) {
     )
 }
 ```
+
+## 推荐绑定方式
+
+为了更接近原版 Wave 的属性动画体验，优先把动画值绑定到 `graphicsLayer`。这类属性通常不触发布局重算，适合位移、缩放、透明度、旋转：
+
+```kotlin
+val offset by waveAnimateOffsetAsState(targetValue = targetOffset)
+val scale by waveAnimateFloatAsState(targetValue = if (pressed) 0.96f else 1f)
+
+Box(
+    Modifier.graphicsLayer {
+        translationX = offset.x
+        translationY = offset.y
+        scaleX = scale
+        scaleY = scale
+    }
+)
+```
+
+需要真实改变布局尺寸或位置时，再把动画值绑定到 `Modifier.size`、`Modifier.padding`、`Modifier.offset { ... }` 等布局相关 modifier。`IntOffset` 会按像素取整，适合布局偏移；如果想要更连续的视觉位移，优先使用 `Offset` + `graphicsLayer.translationX/Y`。
+
+手势速度建议使用像素单位的 `Offset`，直接传给 `initialVelocity`。如果业务状态是 `Dp`，先明确速度单位再转换，避免 dp/s 和 px/s 混用导致手感不一致。
 
 ## 参数建议
 

@@ -47,7 +47,7 @@ sealed class WaveAnimationEvent<T> {
     /** 动画正常稳定后触发，值已经被 snap 到最终目标。 */
     data class Finished<T>(val value: T) : WaveAnimationEvent<T>()
 
-    /** 保留给调用方记录重定向信息；核心动画器目前通过协程取消完成重定向。 */
+    /** 动画运行中目标被新目标接管时触发。 */
     data class Retargeted<T>(val from: T, val to: T) : WaveAnimationEvent<T>()
 }
 
@@ -206,6 +206,9 @@ class WaveAnimatable<T>(
     private val valueVector = converter.createVector(initialValue)
     private val velocityVector = FloatArray(dims)
     private val targetVector = FloatArray(dims)
+    private var activeTarget: T? = null
+    private var interruptedTarget: T? = null
+    private var runId = 0
 
     /** 当前速度，单位是“值单位 / 秒”，例如 px/s、dp/s 或 color 分量/s。 */
     val velocity: T get() = converter.fromVector(velocityVector)
@@ -218,6 +221,10 @@ class WaveAnimatable<T>(
     fun snapTo(targetValue: T) {
         converter.toVector(targetValue, valueVector)
         velocityVector.fill(0f)
+        activeTarget = null
+        interruptedTarget = null
+        runId += 1
+        isRunning = false
         value = targetValue
     }
 
@@ -236,7 +243,8 @@ class WaveAnimatable<T>(
      * 物理计算直接在预分配数组上原地执行，无 Pair 装箱、无中间数组分配。
      *
      * @param initialVelocity 可选初速度，单位是“值单位 / 秒”。手势释放时推荐传入。
-     * @param onEvent 动画完成时回调 [WaveAnimationEvent.Finished]。
+     * @param onEvent 动画完成时回调 [WaveAnimationEvent.Finished]；上一段未完成动画被
+     * 新目标接管时回调 [WaveAnimationEvent.Retargeted]。
      * @throws CancellationException 当调用协程被取消时抛出。取消不会清空速度，
      * 下一次 [animateTo] 可以继承当前速度继续运动。
      */
@@ -247,7 +255,14 @@ class WaveAnimatable<T>(
         initialVelocity: T? = null,
         onEvent: ((WaveAnimationEvent<T>) -> Unit)? = null
     ) {
+        val retargetFrom = interruptedTarget ?: activeTarget?.takeIf { isRunning }
+        interruptedTarget = null
+
         converter.toVector(target, targetVector)
+
+        if (retargetFrom != null && retargetFrom != target) {
+            onEvent?.invoke(WaveAnimationEvent.Retargeted(from = retargetFrom, to = target))
+        }
 
         if (initialVelocity != null) {
             converter.toVector(initialVelocity, velocityVector)
@@ -257,6 +272,10 @@ class WaveAnimatable<T>(
         if (!spring.isAnimated || mode == AnimationMode.NonAnimated) {
             targetVector.copyInto(valueVector)
             velocityVector.fill(0f)
+            runId += 1
+            activeTarget = null
+            interruptedTarget = null
+            isRunning = false
             value = target
             onEvent?.invoke(WaveAnimationEvent.Finished(target))
             return
@@ -265,12 +284,16 @@ class WaveAnimatable<T>(
         // 从当前 compose state 同步（处理外部 snapTo 后的情况）
         converter.toVector(value, valueVector)
 
+        val currentRunId = ++runId
+        activeTarget = target
         isRunning = true
 
         val stiffness = spring.stiffness
         val damping = spring.dampingCoefficient
         val mass = spring.mass
         val settlingDuration = spring.settlingDuration
+
+        var finished = false
 
         try {
             var prevNanos = withFrameNanos { it }
@@ -318,15 +341,21 @@ class WaveAnimatable<T>(
                 }
 
                 if (settled) {
+                    finished = true
                     onEvent?.invoke(WaveAnimationEvent.Finished(target))
                     break
                 }
             }
-        } catch (_: CancellationException) {
-            // 被取消（重定向）。velocityVector 已保留，下次 animateTo 继承。
-            throw CancellationException("Wave animation retargeted")
+        } catch (cancellation: CancellationException) {
+            if (!finished) {
+                interruptedTarget = target
+            }
+            throw cancellation
         } finally {
-            isRunning = false
+            if (runId == currentRunId) {
+                activeTarget = null
+                isRunning = false
+            }
         }
     }
 }

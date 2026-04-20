@@ -124,11 +124,13 @@ fun waveAnimateFloatAsState(
     targetValue: Float,
     dampingRatio: Float = WaveSpringConst.DampingRatioNoBouncy,
     stiffness: Float = WaveSpringConst.StiffnessMedium,
-    finishedListener: ((Float) -> Unit)? = null
+    finishedListener: ((Float) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Float>) -> Unit)? = null
 ): State<Float> = animateFloatWithWave(
     targetValue = targetValue,
     spring = waveSpring(dampingRatio, stiffness),
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /**
@@ -141,8 +143,9 @@ fun waveAnimateFloatAsState(
 fun waveAnimateFloatAsState(
     targetValue: Float,
     spring: Spring,
-    finishedListener: ((Float) -> Unit)? = null
-): State<Float> = animateFloatWithWave(targetValue, spring, finishedListener)
+    finishedListener: ((Float) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Float>) -> Unit)? = null
+): State<Float> = animateFloatWithWave(targetValue, spring, finishedListener, eventListener)
 
 /**
  * **替换** `animateDpAsState`。
@@ -154,11 +157,13 @@ fun waveAnimateDpAsState(
     targetValue: Dp,
     dampingRatio: Float = WaveSpringConst.DampingRatioNoBouncy,
     stiffness: Float = WaveSpringConst.StiffnessMedium,
-    finishedListener: ((Dp) -> Unit)? = null
+    finishedListener: ((Dp) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Dp>) -> Unit)? = null
 ): State<Dp> = animateDpWithWave(
     targetValue = targetValue,
     spring = waveSpring(dampingRatio, stiffness),
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /**
@@ -171,11 +176,13 @@ fun waveAnimateColorAsState(
     targetValue: Color,
     dampingRatio: Float = WaveSpringConst.DampingRatioNoBouncy,
     stiffness: Float = WaveSpringConst.StiffnessMedium,
-    finishedListener: ((Color) -> Unit)? = null
+    finishedListener: ((Color) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Color>) -> Unit)? = null
 ): State<Color> = animateColorWithWave(
     targetValue = targetValue,
     spring = waveSpring(dampingRatio, stiffness),
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /**
@@ -189,12 +196,14 @@ fun waveAnimateOffsetAsState(
     dampingRatio: Float = WaveSpringConst.DampingRatioNoBouncy,
     stiffness: Float = WaveSpringConst.StiffnessMedium,
     initialVelocity: Offset? = null,
-    finishedListener: ((Offset) -> Unit)? = null
+    finishedListener: ((Offset) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Offset>) -> Unit)? = null
 ): State<Offset> = animateOffsetWithWave(
     targetValue = targetValue,
     spring = waveSpring(dampingRatio, stiffness),
     initialVelocity = initialVelocity,
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /** **替换** Size 类状态动画，适合容器尺寸或测量结果的弹簧过渡。 */
@@ -203,11 +212,13 @@ fun waveAnimateSizeAsState(
     targetValue: Size,
     dampingRatio: Float = WaveSpringConst.DampingRatioNoBouncy,
     stiffness: Float = WaveSpringConst.StiffnessMedium,
-    finishedListener: ((Size) -> Unit)? = null
+    finishedListener: ((Size) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Size>) -> Unit)? = null
 ): State<Size> = animateSizeWithWave(
     targetValue = targetValue,
     spring = waveSpring(dampingRatio, stiffness),
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /**
@@ -221,12 +232,14 @@ fun waveAnimateIntOffsetAsState(
     dampingRatio: Float = WaveSpringConst.DampingRatioNoBouncy,
     stiffness: Float = WaveSpringConst.StiffnessMedium,
     initialVelocity: IntOffset? = null,
-    finishedListener: ((IntOffset) -> Unit)? = null
+    finishedListener: ((IntOffset) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<IntOffset>) -> Unit)? = null
 ): State<IntOffset> = animateIntOffsetWithWave(
     targetValue = targetValue,
     spring = waveSpring(dampingRatio, stiffness),
     initialVelocity = initialVelocity,
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /** **替换** DpOffset 类状态动画，适合以 dp 表示的二维偏移。 */
@@ -235,9 +248,11 @@ fun waveAnimateDpOffsetAsState(
     targetValue: DpOffset,
     dampingRatio: Float = WaveSpringConst.DampingRatioNoBouncy,
     stiffness: Float = WaveSpringConst.StiffnessMedium,
-    finishedListener: ((DpOffset) -> Unit)? = null
+    finishedListener: ((DpOffset) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<DpOffset>) -> Unit)? = null
 ): State<DpOffset> = animateDpOffsetWithWave(
     targetValue = targetValue,
     spring = waveSpring(dampingRatio, stiffness),
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )

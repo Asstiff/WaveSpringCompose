@@ -78,12 +78,14 @@ private fun <T> animateWithWaveInternal(
     converter: WaveVectorConverter<T>,
     spring: Spring,
     initialVelocity: T? = null,
-    finishedListener: ((T) -> Unit)? = null
+    finishedListener: ((T) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<T>) -> Unit)? = null
 ): State<T> {
     val animatable = remember { WaveAnimatable(targetValue, converter) }
     val currentSpring by rememberUpdatedState(spring)
     val currentVelocity by rememberUpdatedState(initialVelocity)
     val currentListener by rememberUpdatedState(finishedListener)
+    val currentEventListener by rememberUpdatedState(eventListener)
 
     LaunchedEffect(targetValue) {
         animatable.animateTo(
@@ -91,6 +93,7 @@ private fun <T> animateWithWaveInternal(
             spring = currentSpring,
             initialVelocity = currentVelocity,
             onEvent = { event ->
+                currentEventListener?.invoke(event)
                 if (event is WaveAnimationEvent.Finished) {
                     currentListener?.invoke(event.value)
                 }
@@ -132,10 +135,12 @@ fun <T> WaveAnimatable<T>.asState(): State<T> {
 fun animateFloatWithWave(
     targetValue: Float,
     spring: Spring = Spring.DefaultAnimated,
-    finishedListener: ((Float) -> Unit)? = null
+    finishedListener: ((Float) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Float>) -> Unit)? = null
 ): State<Float> = animateWithWaveInternal(
     targetValue, FloatConverter, spring,
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /**
@@ -148,9 +153,10 @@ fun animateOffsetWithWave(
     targetValue: Offset,
     spring: Spring = Spring.DefaultAnimated,
     initialVelocity: Offset? = null,
-    finishedListener: ((Offset) -> Unit)? = null
+    finishedListener: ((Offset) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Offset>) -> Unit)? = null
 ): State<Offset> = animateWithWaveInternal(
-    targetValue, OffsetConverter, spring, initialVelocity, finishedListener
+    targetValue, OffsetConverter, spring, initialVelocity, finishedListener, eventListener
 )
 
 /** 使用 Wave 弹簧动画一个 [Size] 状态。 */
@@ -158,10 +164,12 @@ fun animateOffsetWithWave(
 fun animateSizeWithWave(
     targetValue: Size,
     spring: Spring = Spring.DefaultAnimated,
-    finishedListener: ((Size) -> Unit)? = null
+    finishedListener: ((Size) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Size>) -> Unit)? = null
 ): State<Size> = animateWithWaveInternal(
     targetValue, SizeConverter, spring,
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /**
@@ -173,10 +181,12 @@ fun animateSizeWithWave(
 fun animateColorWithWave(
     targetValue: Color,
     spring: Spring = Spring.DefaultAnimated,
-    finishedListener: ((Color) -> Unit)? = null
+    finishedListener: ((Color) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Color>) -> Unit)? = null
 ): State<Color> = animateWithWaveInternal(
     targetValue, ColorConverter, spring,
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /** 使用 Wave 弹簧动画一个 [Dp] 状态。 */
@@ -184,10 +194,12 @@ fun animateColorWithWave(
 fun animateDpWithWave(
     targetValue: Dp,
     spring: Spring = Spring.DefaultAnimated,
-    finishedListener: ((Dp) -> Unit)? = null
+    finishedListener: ((Dp) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<Dp>) -> Unit)? = null
 ): State<Dp> = animateWithWaveInternal(
     targetValue, DpConverter, spring,
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /** 使用 Wave 弹簧动画一个 [DpOffset] 状态。 */
@@ -195,10 +207,12 @@ fun animateDpWithWave(
 fun animateDpOffsetWithWave(
     targetValue: DpOffset,
     spring: Spring = Spring.DefaultAnimated,
-    finishedListener: ((DpOffset) -> Unit)? = null
+    finishedListener: ((DpOffset) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<DpOffset>) -> Unit)? = null
 ): State<DpOffset> = animateWithWaveInternal(
     targetValue, DpOffsetConverter, spring,
-    finishedListener = finishedListener
+    finishedListener = finishedListener,
+    eventListener = eventListener
 )
 
 /**
@@ -211,7 +225,8 @@ fun animateIntOffsetWithWave(
     targetValue: IntOffset,
     spring: Spring = Spring.DefaultAnimated,
     initialVelocity: IntOffset? = null,
-    finishedListener: ((IntOffset) -> Unit)? = null
+    finishedListener: ((IntOffset) -> Unit)? = null,
+    eventListener: ((WaveAnimationEvent<IntOffset>) -> Unit)? = null
 ): State<IntOffset> = animateWithWaveInternal(
-    targetValue, IntOffsetConverter, spring, initialVelocity, finishedListener
+    targetValue, IntOffsetConverter, spring, initialVelocity, finishedListener, eventListener
 )

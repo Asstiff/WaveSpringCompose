@@ -35,7 +35,7 @@
 - 原版 display link 控制器改为 Compose `withFrameNanos`。
 - 原版按 display link dt 更新；本移植版使用固定 timestep 积分，并限制单帧最大累计时间，降低掉帧时的轨迹抖动。
 - 原版可以直接动画 UIKit/AppKit 属性；本移植版提供 `waveAnimate*AsState` 和 `rememberWaveAnimatable`，由调用方把值接到 Compose `Modifier` 或绘制逻辑。
-- 原版的 completion 区分 finished/retargeted；本移植版主要把 retargeting 作为连续运动行为处理，目前公开回调只稳定使用 `Finished`。
+- 原版的 completion 区分 finished/retargeted；本移植版通过 `eventListener` 和 `WaveAnimationEvent` 暴露 `Finished` / `Retargeted`，但没有移植原版 grouped block completion。
 
 ## 没有移植的能力
 
