@@ -1,15 +1,34 @@
 # WaveAnimation
 
-WaveAnimation 是一套面向 Jetpack Compose 的弹簧动画工具。它从 HyperMemory 项目中拆出，核心目标是：
+WaveAnimation 是 [Wave](https://github.com/jtrivedi/Wave) 的非官方 Kotlin / Jetpack Compose 移植版。原版 Wave 由 [Janum Trivedi](https://github.com/jtrivedi) 创建，是一个面向 iOS、iPadOS 和 macOS 的弹簧动画引擎；本仓库把其中和平台无关的弹簧模型、速度保留、目标重定向和常用数值工具移植到 Android Compose。
 
-- 用 `response` 或 `stiffness` 描述自然弹簧；
-- 在动画过程中保留速度，目标值变化时平滑重定向；
-- 复用内部 `FloatArray`，减少每帧临时对象；
-- 提供接近 `animate*AsState` 的迁移 API，也提供命令式 `WaveAnimatable`。
+这个项目不是原作者维护的官方版本，也不代表原作者对本移植版背书。原版 Wave 使用 MIT License，本仓库保留原版权声明，并把移植代码也按 MIT License 发布。详见 [LICENSE.md](./LICENSE.md) 和 [NOTICE.md](./NOTICE.md)。
 
-## 推荐接入方式
+## 移植范围
 
-当前仓库是一个独立 Android library。最稳妥的本地接入方式是把仓库作为相邻工程引入：
+已移植或改写：
+
+- `Spring` 的 `dampingRatio + response` / `dampingRatio + stiffness` 参数模型；
+- 弹簧力、阻尼力、速度更新和收敛时间估算；
+- retargeting 的核心行为：目标变化时保留当前速度，继续转向新目标；
+- `rubberband`、`project`、`mapRange`、`clip` 等数学工具；
+- `Float`、`Offset`、`Size`、`Rect`、`Color`、`Dp`、`DpOffset`、`IntOffset` 的向量化插值；
+- Compose 声明式 API：`waveAnimate*AsState`；
+- Compose 命令式 API：`WaveAnimatable`。
+
+没有移植：
+
+- Swift Package、UIKit、AppKit、SwiftUI 接入层；
+- 原版的 block-based `Wave.animate { ... }`；
+- `UIView.animator` / `CALayer.animator` 属性代理；
+- `CADisplayLink` / `CVDisplayLink` 驱动器；
+- 原版 sample app、logo、gif 和文档站点。
+
+更细的差异见 [docs/original-wave-comparison.md](./docs/original-wave-comparison.md)。
+
+## 接入方式
+
+当前仓库是一个独立 Android library。推荐作为相邻工程接入：
 
 ```kotlin
 // settings.gradle.kts of your app
@@ -24,17 +43,20 @@ dependencies {
 }
 ```
 
-如果你的工程暂时不使用 composite build，也可以直接复制 `waveanimation/src/main/java/com/upuaut/waveanimation` 到现有项目，并把 import 改成：
+如果暂时不使用 composite build，也可以直接复制 `waveanimation/src/main/java/com/upuaut/waveanimation` 到现有项目。复制源码时请同时保留 [LICENSE.md](./LICENSE.md) 或至少保留原 MIT 版权与许可声明。
+
+常用 import：
 
 ```kotlin
+import com.upuaut.waveanimation.Spring
+import com.upuaut.waveanimation.WaveSpringConst
 import com.upuaut.waveanimation.waveAnimateFloatAsState
-import com.upuaut.waveanimation.WaveAnimatable
-import com.upuaut.waveanimation.FloatConverter
+import com.upuaut.waveanimation.rememberWaveAnimatable
 ```
 
-## 首选：声明式动画
+## 首选用法：声明式 Compose 动画
 
-声明式 API 适合大部分 UI 状态，例如 alpha、offset、size、color、dp：
+大部分 UI 状态建议直接使用 `waveAnimate*AsState`。它的形态接近 Compose 官方 `animate*AsState`，但内部使用 Wave 风格的弹簧和速度重定向。
 
 ```kotlin
 @Composable
@@ -46,32 +68,32 @@ fun FadingTitle(visible: Boolean) {
     )
 
     Text(
-        text = "Wave",
+        text = "WaveAnimation",
         modifier = Modifier.graphicsLayer { this.alpha = alpha }
     )
 }
 ```
 
-推荐把它当作 Compose `animate*AsState` 的替代：
+从 Compose 官方弹簧迁移时，通常只需要把 `animate*AsState` 换成 `waveAnimate*AsState`，把 stiffness 常量换成 `WaveSpringConst`：
 
 ```kotlin
 // Before
-val x by animateDpAsState(
+val offset by animateDpAsState(
     targetValue = target,
     animationSpec = spring(dampingRatio = 0.75f, stiffness = 400f)
 )
 
 // After
-val x by waveAnimateDpAsState(
+val offset by waveAnimateDpAsState(
     targetValue = target,
     dampingRatio = 0.75f,
     stiffness = 400f
 )
 ```
 
-## 进阶：命令式动画
+## 进阶用法：命令式 WaveAnimatable
 
-`WaveAnimatable` 适合手势、分段时间线、多个动画并行、或者需要注入初速度的场景：
+`WaveAnimatable` 适合手势释放、串行动画、外部协程控制、注入初速度等场景。
 
 ```kotlin
 @Composable
@@ -94,14 +116,15 @@ fun DragReturnBox(target: Offset, releaseVelocity: Offset?) {
 }
 ```
 
-## 弹簧参数建议
+## 参数建议
 
-- 普通页面状态切换：`waveSpringResponse(dampingRatio = 1f, response = 0.6f..0.9f)`。
-- 手势释放、拖拽回弹：`Spring.DefaultInteractive` 或 `waveSpring(dampingRatio = 0.75f, stiffness = 400f)`。
-- 快速小组件反馈：`waveSpring(dampingRatio = 0.8f, stiffness = 1500f)`。
+- 页面级状态切换：`waveSpringResponse(dampingRatio = 1f, response = 0.6f..0.9f)`。
+- 手势释放、拖拽回弹：`Spring.DefaultInteractive`。
+- 局部组件反馈：`waveSpring(dampingRatio = 0.8f, stiffness = 1500f)`。
+- 大范围慢移动：`waveSpring(dampingRatio = 1f, stiffness = 200f..400f)`。
 - 无动画降级：`Spring.DefaultNonAnimated` 或 `AnimationMode.NonAnimated`。
 
-优先调 `dampingRatio` 和 `response`。`response` 越小，动画越快；`dampingRatio < 1` 会有弹性，`dampingRatio = 1` 接近不过冲。
+优先调 `dampingRatio` 和 `response`。`response` 越小，动画越快；`dampingRatio < 1` 会有回弹；`dampingRatio = 1` 接近不过冲。
 
 ## 支持类型
 
@@ -116,7 +139,7 @@ fun DragReturnBox(target: Offset, releaseVelocity: Offset?) {
 - `DpOffset`
 - `IntOffset`
 
-自定义类型需要实现 `WaveVectorConverter<T>`，把类型拆成固定维度的 `FloatArray`：
+自定义类型需要实现 `WaveVectorConverter<T>`：
 
 ```kotlin
 data class ScaleAlpha(val scale: Float, val alpha: Float)
@@ -137,7 +160,7 @@ object ScaleAlphaConverter : WaveVectorConverter<ScaleAlpha> {
 ## 开发验证
 
 ```bash
-./gradlew :waveanimation:compileDebugKotlin
+ANDROID_HOME=/path/to/android-sdk ./gradlew :waveanimation:compileDebugKotlin
 ```
 
 源码入口：

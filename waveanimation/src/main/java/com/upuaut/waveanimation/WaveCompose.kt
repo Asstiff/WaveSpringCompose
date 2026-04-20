@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2022 Janum Trivedi
+ * Copyright (c) 2026 upuaut
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * Kotlin / Jetpack Compose port of selected parts of Wave:
+ * https://github.com/jtrivedi/Wave
+ */
+
 package com.upuaut.waveanimation
 
 import androidx.compose.runtime.*
